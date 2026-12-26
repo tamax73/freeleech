@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <title>Media Grabber</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="icons/icon32.png" alt="" width="20" height="20" />
+      <span>Media Grabber</span>
+    </div>
+    <button id="clear" class="ghost" title="Svuota lista">Svuota</button>
+  </header>
+  <div id="page-title" class="page-title"></div>
+  <main id="list"></main>
+  <div id="empty" class="empty hidden">
+    Nessun media rilevato in questa scheda.<br />
+    Apri la pagina, fai partire il video, poi riapri questa finestra.
+  </div>
+  <footer>
+    DRM (Netflix, Prime, DAZN...) non è scaricabile. YouTube non è coperto.
+  </footer>
+  <script src="popup.js"></script>
+</body>
+</html>

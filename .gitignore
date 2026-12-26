@@ -1,0 +1,8 @@
+sandbox/*
+!sandbox/*.md
+backup/
+__pycache__/
+*.mp4
+*.mk4
+*.webm
+.venv*/
