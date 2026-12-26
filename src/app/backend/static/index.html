@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreeLeech</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font: 15px/1.5 system-ui, sans-serif; background: #101418; color: #e6e6e6;
+    min-height: 100vh; display: flex; justify-content: center; padding: 6vh 16px 40px;
+  }
+  main { width: min(680px, 100%); }
+  h1 { font-size: 22px; font-weight: 650; margin-bottom: 4px; }
+  h1 span { color: #d9480f; }
+  p.sub { color: #8b949e; margin-bottom: 22px; font-size: 13px; }
+  .paste { display: flex; gap: 8px; }
+  .paste input {
+    flex: 1; padding: 13px 14px; font-size: 15px; border-radius: 10px;
+    border: 1px solid #2d333b; background: #161b22; color: #e6e6e6; outline: none;
+  }
+  .paste input:focus { border-color: #d9480f; }
+  .paste button {
+    padding: 13px 22px; font-size: 15px; font-weight: 600; border: 0; border-radius: 10px;
+    background: #d9480f; color: #fff; cursor: pointer;
+  }
+  .paste button:disabled { opacity: .5; cursor: default; }
+  #err { color: #f85149; font-size: 13px; min-height: 20px; margin: 6px 2px; }
+  ul { list-style: none; padding: 0; margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+  li { background: #161b22; border: 1px solid #21262d; border-radius: 10px; padding: 12px 14px; }
+  .row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .title { font-weight: 600; word-break: break-all; }
+  .meta { color: #8b949e; font-size: 12.5px; white-space: nowrap; }
+  .bar { height: 6px; background: #21262d; border-radius: 3px; margin-top: 9px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #d9480f; width: 0%; transition: width .5s; }
+  li.done .bar i { background: #2ea043; }
+  li.error .bar i { background: #f85149; }
+  .st-done { color: #2ea043; } .st-error { color: #f85149; } .st-cancel { color: #8b949e; }
+  li.cancelled .bar i { background: #484f58; }
+  .btn {
+    border: 1px solid #d9480f; background: transparent; color: #d9480f; font-size: 12px;
+    padding: 3px 10px; border-radius: 6px; cursor: pointer; margin-left: 8px;
+  }
+  .btn:hover { background: #d9480f22; }
+  .btn.ghost { border-color: #30363d; color: #8b949e; }
+  .btn.ghost:hover { border-color: #8b949e; background: #ffffff0d; }
+  .btn:disabled { opacity: .4; cursor: default; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Free<span>Leech</span></h1>
+  <p class="sub">Incolla un link, premi Invio. Tutto qui. — <span id="dir"></span></p>
+  <form class="paste" id="f">
+    <input id="url" placeholder="https://..." autofocus spellcheck="false">
+    <button id="go" type="submit">Scarica</button>
+  </form>
+  <div id="err"></div>
+  <ul id="jobs"></ul>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => (s || '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = (n) => n >= 1e9 ? (n/1e9).toFixed(1)+' GB' : n >= 1e6 ? (n/1e6).toFixed(1)+' MB' : n >= 1e3 ? (n/1e3).toFixed(0)+' kB' : n+' B';
+
+fetch('/api/health').then(r => r.json()).then(h => $('#dir').textContent = 'Download in: ' + h.downloadDir).catch(()=>{});
+
+$('#f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const url = $('#url').value.trim();
+  if (!url) return;
+  $('#go').disabled = true; $('#err').textContent = '';
+  try {
+    const r = await fetch('/api/jobs', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({url}) });
+    if (!r.ok) throw new Error((await r.json()).detail || 'HTTP ' + r.status);
+    $('#url').value = ''; poll();
+  } catch (ex) { $('#err').textContent = ex.message || String(ex); }
+  $('#go').disabled = false; $('#url').focus();
+});
+
+function li(j) {
+  const pct = Math.max(2, Math.round(j.pct));
+  const run = j.status === 'queued' || j.status === 'downloading' || j.status === 'processing';
+  const st = j.status === 'done' ? '<span class="st-done">✓ fatto' + (j.filesize ? ' · ' + fmt(j.filesize) : '') + '</span>'
+           : j.status === 'error' ? '<span class="st-error">✗ ' + esc((j.error||'errore').slice(0,90)) + '</span>'
+           : j.status === 'cancelled' ? '<span class="st-cancel">⏹ fermato</span>'
+           : j.status === 'queued' ? 'in coda'
+           : j.status === 'processing' ? 'rimontaggio ffmpeg…'
+           : Math.round(j.pct) + '% · ' + fmt(j.speedBps||0) + '/s' + (j.etaSec != null ? ' · ' + j.etaSec + 's' : '');
+  const btn = run
+    ? `<button class="btn" data-act="stop" data-id="${j.id}" title="Ferma il download">■ Ferma</button>`
+    : `<button class="btn ghost" data-act="rm" data-id="${j.id}" title="Togli dalla lista">✕</button>`;
+  return `<li class="${j.status}"><div class="row"><span class="title">${esc(j.title || j.url)}</span><span class="meta">${st} ${btn}</span></div><div class="bar"><i style="width:${j.status==='error'||j.status==='cancelled'?100:pct}%"></i></div></li>`;
+}
+
+$('#jobs').addEventListener('click', async (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  b.disabled = true;
+  try {
+    if (b.dataset.act === 'stop') await fetch('/api/jobs/' + b.dataset.id + '/cancel', { method: 'POST' });
+    else await fetch('/api/jobs/' + b.dataset.id, { method: 'DELETE' });
+  } catch {}
+  poll();
+});
+
+async function poll() {
+  try {
+    const { jobs } = await (await fetch('/api/jobs')).json();
+    $('#jobs').innerHTML = jobs.map(li).join('');
+    return jobs.some(j => j.status === 'queued' || j.status === 'downloading' || j.status === 'processing');
+  } catch { return false; }
+}
+setInterval(async () => { await poll(); }, 1000);
+</script>
+</body>
+</html>
