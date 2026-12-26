@@ -3,68 +3,358 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FreeLeech</title>
+<title>FreeLeech — incolla, scarica, vanta il ratio</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
 <style>
-  :root { color-scheme: dark; }
+  :root {
+    color-scheme: dark;
+    --bg: #16202b; --card: #141b23; --line: #263140;
+    --ink: #eaf2f0; --muted: #8fa0ad;
+    --green: #3ecf6f; --green-2: #35d0ba; --orange: #ff7a1a; --orange-2: #ffb54d;
+    --red: #ff6b6b; --gray: #55606b;
+  }
   * { box-sizing: border-box; margin: 0; }
   body {
-    font: 15px/1.5 system-ui, sans-serif; background: #101418; color: #e6e6e6;
-    min-height: 100vh; display: flex; justify-content: center; padding: 6vh 16px 40px;
+    font: 15px/1.5 system-ui, sans-serif; color: var(--ink); min-height: 100vh;
+    background:
+      radial-gradient(1100px 600px at 14% -10%, #2e6b5246, transparent 62%),
+      radial-gradient(950px 540px at 90% 112%, #7a4a1e40, transparent 60%),
+      linear-gradient(180deg, #1a2532, #141d28);
+    display: flex; justify-content: center; padding: 5vh 16px 48px;
   }
-  main { width: min(680px, 100%); }
-  h1 { font-size: 22px; font-weight: 650; margin-bottom: 4px; }
-  h1 span { color: #d9480f; }
-  p.sub { color: #8b949e; margin-bottom: 22px; font-size: 13px; }
-  .paste { display: flex; gap: 8px; }
+  main { width: min(700px, 100%); }
+
+  /* ---------- testata ---------- */
+  header { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
+  .mascotte { width: 96px; flex: 0 0 auto; animation: dondola 3.4s ease-in-out infinite; transform-origin: 50% 90%; }
+  @keyframes dondola { 0%,100% { transform: rotate(-2.5deg) } 50% { transform: rotate(2.5deg) } }
+  .pupilla { animation: occhiate 5.5s ease-in-out infinite; }
+  @keyframes occhiate { 0%,55%,100% { transform: translate(0,0) } 65%,85% { transform: translate(4px,-3px) } }
+  .h1row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 34px; font-weight: 900; letter-spacing: -1px; line-height: 1.05; }
+  h1 .free { color: var(--green); display: inline-block; transform: rotate(-2.5deg); }
+  h1 .leech { color: var(--orange); display: inline-block; transform: rotate(1.5deg); }
+  .lang { display: flex; gap: 3px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .lang button { border: 0; background: transparent; padding: 3px 4px; border-radius: 6px; cursor: pointer; opacity: .45; display: grid; place-items: center; }
+  .lang button svg { display: block; border-radius: 2.5px; box-shadow: 0 0 0 1px #00000055; }
+  .lang button.on { opacity: 1; background: #ffffff14; box-shadow: inset 0 0 0 1px var(--line); }
+  .tag { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+  .tag b { color: var(--green-2); font-weight: 600; }
+
+  /* ---------- scatola incolla ---------- */
+  .paste {
+    display: flex; gap: 10px; background: var(--card); border: 2px dashed #33465c;
+    border-radius: 18px; padding: 12px;
+  }
+  .paste:focus-within { border-color: var(--green); border-style: solid; box-shadow: 0 0 0 4px #3ecf6f1f; }
   .paste input {
-    flex: 1; padding: 13px 14px; font-size: 15px; border-radius: 10px;
-    border: 1px solid #2d333b; background: #161b22; color: #e6e6e6; outline: none;
+    flex: 1; min-width: 0; padding: 12px 12px; font-size: 15px; border-radius: 12px;
+    border: 1px solid var(--line); background: #0e141b; color: var(--ink); outline: none;
   }
-  .paste input:focus { border-color: #d9480f; }
   .paste button {
-    padding: 13px 22px; font-size: 15px; font-weight: 600; border: 0; border-radius: 10px;
-    background: #d9480f; color: #fff; cursor: pointer;
+    padding: 12px 24px; font-size: 15px; font-weight: 800; letter-spacing: .4px; border: 0;
+    border-radius: 12px; background: linear-gradient(180deg, var(--orange-2), var(--orange));
+    color: #2b1402; cursor: pointer; box-shadow: 0 4px 0 #b34a06; transition: transform .06s, box-shadow .06s;
   }
+  .paste button:active { transform: translateY(3px); box-shadow: 0 1px 0 #b34a06; }
   .paste button:disabled { opacity: .5; cursor: default; }
-  #err { color: #f85149; font-size: 13px; min-height: 20px; margin: 6px 2px; }
-  ul { list-style: none; padding: 0; margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
-  li { background: #161b22; border: 1px solid #21262d; border-radius: 10px; padding: 12px 14px; }
+  #err { color: var(--red); font-size: 13px; min-height: 20px; margin: 8px 4px 0; }
+  #err::empty { margin: 0; }
+
+  /* ---------- coda + salvadanaio ---------- */
+  .queuehead { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 20px 2px 10px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1.4px; color: var(--muted); }
+  ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
   .row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
-  .title { font-weight: 600; word-break: break-all; }
-  .meta { color: #8b949e; font-size: 12.5px; white-space: nowrap; }
-  .bar { height: 6px; background: #21262d; border-radius: 3px; margin-top: 9px; overflow: hidden; }
-  .bar i { display: block; height: 100%; background: #d9480f; width: 0%; transition: width .5s; }
-  li.done .bar i { background: #2ea043; }
-  li.error .bar i { background: #f85149; }
-  .st-done { color: #2ea043; } .st-error { color: #f85149; } .st-cancel { color: #8b949e; }
-  li.cancelled .bar i { background: #484f58; }
-  .btn {
-    border: 1px solid #d9480f; background: transparent; color: #d9480f; font-size: 12px;
-    padding: 3px 10px; border-radius: 6px; cursor: pointer; margin-left: 8px;
+  .title { font-weight: 650; word-break: break-all; }
+  .meta { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+  .bar { height: 12px; background: #0e141b; border-radius: 8px; margin-top: 10px; overflow: hidden; border: 1px solid #1d2733; }
+  .bar i {
+    display: block; height: 100%; width: 0%; transition: width .5s; border-radius: 8px;
+    background: repeating-linear-gradient(-45deg, var(--orange) 0 10px, #e05f00 10px 20px);
+    background-size: 28px 28px; animation: striscia 0.8s linear infinite;
   }
-  .btn:hover { background: #d9480f22; }
-  .btn.ghost { border-color: #30363d; color: #8b949e; }
-  .btn.ghost:hover { border-color: #8b949e; background: #ffffff0d; }
+  @keyframes striscia { to { background-position: 28px 0; } }
+  li.done .bar i, li.cancelled .bar i, li.error .bar i { animation: none; }
+  li.done .bar i { background: linear-gradient(90deg, var(--green), var(--green-2)); }
+  li.error .bar i { background: var(--red); }
+  li.cancelled .bar i { background: var(--gray); }
+  .st-done { color: var(--green); } .st-error { color: var(--red); } .st-cancel { color: var(--muted); }
+  .btn {
+    border: 1px solid var(--orange); background: transparent; color: var(--orange); font-size: 12px;
+    padding: 3px 10px; border-radius: 8px; cursor: pointer; margin-left: 8px; font-weight: 600;
+  }
+  .btn:hover { background: #ff7a1a1f; }
+  .btn.ghost { border-color: #30363d; color: var(--muted); }
+  .btn.ghost:hover { border-color: var(--muted); background: #ffffff0d; }
   .btn:disabled { opacity: .4; cursor: default; }
+  .vuoto {
+    text-align: center; color: var(--muted); font-size: 14px; padding: 26px 10px;
+    border: 1.5px dashed var(--line); border-radius: 14px;
+  }
+  .vuoto .w { display: inline-block; animation: dondola 2.6s ease-in-out infinite; }
+
+  /* ---------- salvadanaio leech ---------- */
+  .piggy { position: relative; width: 170px; flex: 0 0 auto; text-align: center; }
+  .piggy svg { width: 170px; display: block; overflow: visible; }
+  .piggy .bolla, .piggy .ciotola { transition: opacity .4s; }
+  .piggy:not(.hungry) .bolla, .piggy:not(.hungry) .ciotola { opacity: 0; }
+  .piggy.hungry .bolla { animation: pop 2.2s ease-in-out infinite; transform-origin: 40px 44px; }
+  @keyframes pop { 0%,100% { transform: scale(1) } 50% { transform: scale(1.07) } }
+  #bava { transition: height .8s ease, y .8s ease; }
+  .moneta {
+    position: absolute; left: 50%; top: 6px; width: 18px; height: 18px; margin-left: -9px;
+    border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe9a3, #f7b733 60%, #c77f0a);
+    box-shadow: 0 0 0 2px #8a5a06, 0 2px 6px #0008; z-index: 3;
+    animation: gocciola .9s cubic-bezier(.5,0,.9,.4) forwards; pointer-events: none;
+    display: grid; place-items: center; color: #6b4504; font-size: 11px; font-weight: 900;
+  }
+  @keyframes gocciola { 0% { transform: translateY(0); opacity: 1 } 85% { opacity: 1 } 100% { transform: translateY(58px); opacity: 0 } }
+  .pigstats { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .pigstats b { color: var(--green); }
+
+  footer { margin-top: 30px; text-align: center; color: #5c6b78; font-size: 12px; }
+  footer b { color: var(--green); }
 </style>
 </head>
 <body>
 <main>
-  <h1>Free<span>Leech</span></h1>
-  <p class="sub">Incolla un link, premi Invio. Tutto qui. — <span id="dir"></span></p>
+  <header>
+    <svg class="mascotte" viewBox="0 0 256 256" role="img" aria-label="Il verme FreeLeech">
+      <defs>
+        <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#5dd879"/><stop offset="1" stop-color="#1e8f57"/>
+        </linearGradient>
+        <linearGradient id="badge" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#f2540b"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="128" cy="238" rx="70" ry="9" fill="#000" opacity=".25"/>
+      <g stroke="#35d0ba" stroke-width="8" stroke-linecap="round" opacity=".9">
+        <path d="M20 118 h20"/><path d="M14 140 h16"/><path d="M24 162 h16"/>
+      </g>
+      <path d="M196,174 A80,80 0 1 0 60,148" fill="none" stroke="url(#body)" stroke-width="62" stroke-linecap="round"/>
+      <g stroke="#0f5b38" stroke-width="6" opacity=".5" stroke-linecap="round">
+        <path d="M42,132 L90,132"/><path d="M50,104 L96,110"/><path d="M64,80 L104,92"/>
+        <path d="M86,60 L118,78"/><path d="M112,48 L136,70"/><path d="M142,44 L154,68"/>
+        <path d="M168,52 L170,78"/><path d="M190,68 L184,92"/><path d="M206,92 L194,112"/>
+      </g>
+      <circle cx="74" cy="134" r="16" fill="#fff"/>
+      <g class="pupilla"><circle cx="69" cy="138" r="7.5" fill="#10151f"/><circle cx="66" cy="134" r="2.5" fill="#fff"/></g>
+      <circle cx="101" cy="144" r="11" fill="#fff" opacity=".95"/>
+      <g class="pupilla"><circle cx="98" cy="146" r="5" fill="#10151f"/></g>
+      <path d="M66,158 Q84,176 102,156 Q84,166 66,158 Z" fill="#3a1d12"/>
+      <path d="M78,164 Q84,170 92,162 Q86,166 78,164 Z" fill="#ff5d8f"/>
+      <path d="M70,158 l4,7 l4,-6 Z" fill="#fff"/>
+      <circle cx="150" cy="64" r="41" fill="url(#badge)" stroke="#7c2d05" stroke-width="5"/>
+      <g stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M150,42 V72"/><path d="M134,60 L150,77 L166,60"/><path d="M132,87 H168"/>
+      </g>
+    </svg>
+    <div>
+      <div class="h1row">
+        <h1><span class="free">Free</span><span class="leech">Leech</span></h1>
+        <div class="lang" id="lang" title="lingua / language">
+        </div>
+      </div>
+      <div class="tag"><span data-t="tagline"></span><br><span data-t="dlIn"></span> <b id="dir">…</b></div>
+    </div>
+  </header>
+
   <form class="paste" id="f">
-    <input id="url" placeholder="https://..." autofocus spellcheck="false">
-    <button id="go" type="submit">Scarica</button>
+    <input id="url" autofocus spellcheck="false">
+    <button id="go" type="submit" data-t="btn"></button>
   </form>
   <div id="err"></div>
+
+  <div class="queuehead">
+    <h2 data-t="queue"></h2>
+    <div class="piggy hungry" id="piggy" title="Salvadanaio del verme">
+      <div id="monetiere"></div>
+      <svg viewBox="0 0 200 170" role="img" aria-label="Leech salvadanaio">
+        <defs>
+          <linearGradient id="body2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#5dd879"/><stop offset="1" stop-color="#1e8f57"/>
+          </linearGradient>
+          <linearGradient id="bavaG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#7dedb8"/><stop offset="1" stop-color="#2ecc71"/>
+          </linearGradient>
+          <clipPath id="pancia"><ellipse cx="100" cy="104" rx="30" ry="22"/></clipPath>
+        </defs>
+
+        <!-- ombra -->
+        <ellipse cx="100" cy="158" rx="56" ry="7" fill="#000" opacity=".25"/>
+
+        <!-- corpo (versione ridotta del verme, stesso ghigno) -->
+        <path d="M154,120 A62,62 0 1 0 56,102" fill="none" stroke="url(#body2)" stroke-width="48" stroke-linecap="round"/>
+        <g stroke="#0f5b38" stroke-width="5" opacity=".45" stroke-linecap="round">
+          <path d="M44,92 L78,92"/><path d="M50,72 L82,77"/><path d="M62,55 L92,64"/>
+          <path d="M80,42 L104,55"/><path d="M104,33 L120,49"/><path d="M130,36 L136,54"/>
+          <path d="M148,50 L146,68"/>
+        </g>
+
+        <!-- fessura del salvadanaio sulla schiena -->
+        <g transform="rotate(8 110 44)">
+          <rect x="92" y="39" width="36" height="9" rx="4.5" fill="#0b1220" stroke="#7c2d05" stroke-width="2.5"/>
+        </g>
+
+        <!-- vetropancia trasparente che si riempie di bava -->
+        <ellipse cx="100" cy="104" rx="30" ry="22" fill="#bfeee011"/>
+        <g clip-path="url(#pancia)">
+          <rect id="bava" x="66" y="126" width="68" height="0" fill="url(#bavaG)"/>
+          <ellipse id="bollicina" cx="90" cy="120" rx="4" ry="3" fill="#ffffff55"/>
+        </g>
+        <ellipse cx="100" cy="104" rx="30" ry="22" fill="none" stroke="#bfeee0" stroke-width="3" opacity=".85"/>
+        <path d="M84,92 Q90,88 98,89" stroke="#ffffff" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/>
+
+        <!-- testa con occhio e ghigno -->
+        <circle cx="62" cy="94" r="11" fill="#fff"/>
+        <circle cx="58" cy="97" r="5" fill="#10151f"/>
+        <circle cx="56" cy="94" r="1.8" fill="#fff"/>
+        <path d="M56,112 Q68,124 82,110 Q68,117 56,112 Z" fill="#3a1d12"/>
+        <path d="M59,112 l3,5 l3,-5 Z" fill="#fff"/>
+
+        <!-- ciotola del cibo (solo quando affamato) -->
+        <g class="ciotola">
+          <path d="M18,150 a16,9 0 0 0 32,0 Z" fill="#31405a" stroke="#5b7292" stroke-width="2"/>
+          <ellipse cx="34" cy="150" rx="16" ry="4" fill="#1a2331" stroke="#5b7292" stroke-width="2"/>
+          <circle cx="26" cy="160" r="1.6" fill="#8fa0ad"/><circle cx="42" cy="161" r="1.4" fill="#8fa0ad"/>
+        </g>
+
+        <!-- bolla HI! (solo quando affamato) -->
+        <g class="bolla">
+          <rect x="8" y="18" width="64" height="30" rx="10" fill="#fff"/>
+          <path d="M40,47 l-7,12 l14,-4 Z" fill="#fff"/>
+          <text x="40" y="40" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="20" fill="#e8590c">HI!</text>
+        </g>
+      </svg>
+      <div class="pigstats"><span id="pigfame" data-t="hungryMsg"></span><span id="pigstats" hidden></span></div>
+    </div>
+  </div>
   <ul id="jobs"></ul>
+
+  <footer><span data-t="footer1"></span> <b data-t="footer2"></b></footer>
 </main>
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => (s || '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = (n) => n >= 1e9 ? (n/1e9).toFixed(1)+' GB' : n >= 1e6 ? (n/1e6).toFixed(1)+' MB' : n >= 1e3 ? (n/1e3).toFixed(0)+' kB' : n+' B';
 
-fetch('/api/health').then(r => r.json()).then(h => $('#dir').textContent = 'Download in: ' + h.downloadDir).catch(()=>{});
+/* ---------- i18n ---------- */
+const I18N = {
+  it: { title: 'FreeLeech — incolla, scarica, vanta il ratio', tagline: 'Incolla un link. Il verme pensa al resto.',
+    dlIn: 'Download in:', btn: 'LEECH IT!', placeholder: 'Incolla qui il link (youtube, m3u8, mp4, quello che vuoi)…',
+    queue: '🪱 La coda del verme', err: 'Il verme ha rifiutato il boccone: ',
+    done: '✅ inghiottito', errSt: '🤢', cancelled: '🤚 fermato a metà (riincollo = riparte)',
+    queued: '😴 in coda, aspetta il suo turno', processing: '📦 ffmpeg sta impacchettando…',
+    stop: '■ Ferma', empty: 'La coda è vuota e il verme fa la fame. Incolla un link.',
+    hungryMsg: 'HI! Il verme ha fame: incolla un link 🍽️', stats: (n,bytes) => `Pancia piena: <b>${n}</b> di 8 · inghiottiti <b>${bytes}</b>`,
+    footer1: 'Gratuito per sempre, come un free leech beneducato.', footer2: '0 tracker, 0 account, 0 pubblicità.' },
+  en: { title: 'FreeLeech — paste, download, brag about your ratio', tagline: 'Paste a link. The worm handles the rest.',
+    dlIn: 'Downloads to:', btn: 'LEECH IT!', placeholder: 'Paste the link here (YouTube, m3u8, mp4, whatever)…',
+    queue: '🪱 The worm’s queue', err: 'The worm refused the bite: ',
+    done: '✅ gulped', errSt: '🤢', cancelled: '🤚 stopped mid-bite (paste again = resumes)',
+    queued: '😴 queued, waiting its turn', processing: '📦 ffmpeg is wrapping it up…',
+    stop: '■ Stop', empty: 'Queue is empty and the worm is starving. Paste a link.',
+    hungryMsg: 'HI! The worm is hungry: paste a link 🍽️', stats: (n,bytes) => `Belly: <b>${n}</b> of 8 · gulped <b>${bytes}</b>`,
+    footer1: 'Free forever, like a well-mannered free leech.', footer2: '0 trackers, 0 accounts, 0 ads.' },
+  de: { title: 'FreeLeech — einfügen, laden, Ratio angeben', tagline: 'Link einfügen. Der Wurm macht den Rest.',
+    dlIn: 'Downloads nach:', btn: 'WURM LOSET!', placeholder: 'Link hier einfügen (YouTube, m3u8, mp4, was auch immer)…',
+    queue: '🪱 Der Wurm-Queue', err: 'Der Wurm hat den Bissen abgelehnt: ',
+    done: '✅ verschlungen', errSt: '🤢', cancelled: '🤚 halb gefressen ( erneut einfügen = geht weiter)',
+    queued: '😴 in der Schlange, wartet', processing: '📦 ffmpeg packt ein…',
+    stop: '■ Stopp', empty: 'Queue ist leer, der Wurm hungert. Link einfügen.',
+    hungryMsg: 'HI! Der Wurm hat Hunger: Link einfügen 🍽️', stats: (n,bytes) => `Bauch: <b>${n}</b> von 8 · verschlungen <b>${bytes}</b>`,
+    footer1: 'Für immer frei, wie ein wohlerzogener Freeleech.', footer2: '0 Tracker, 0 Konten, 0 Werbung.' },
+  es: { title: 'FreeLeech — pega, descarga, presume de ratio', tagline: 'Pega un enlace. El gusano hace el resto.',
+    dlIn: 'Descargas en:', btn: '¡LEECH IT!', placeholder: 'Pega aquí el enlace (YouTube, m3u8, mp4, lo que sea)…',
+    queue: '🪱 La cola del gusano', err: 'El gusano rechazó el bocado: ',
+    done: '✅ tragado', errSt: '🤢', cancelled: '🤚 parado a medias (volver a pegar = sigue)',
+    queued: '😴 en cola, le toca luego', processing: '📦 ffmpeg empaquetando…',
+    stop: '■ Parar', empty: 'Cola vacía y el gusano pasando hambre. Pega un enlace.',
+    hungryMsg: 'HI! El gusano tiene hambre: pega un enlace 🍽️', stats: (n,bytes) => `Tripa: <b>${n}</b> de 8 · tragados <b>${bytes}</b>`,
+    footer1: 'Gratis para siempre, como un free leech bien educado.', footer2: '0 rastreadores, 0 cuentas, 0 publicidad.' },
+  fr: { title: 'FreeLeech — collez, téléchargez, vantez votre ratio', tagline: 'Collez un lien. Le ver gère le reste.',
+    dlIn: 'Téléchargements dans :', btn: 'LEECH IT !', placeholder: 'Collez le lien ici (YouTube, m3u8, mp4, ce que vous voulez)…',
+    queue: '🪱 La file du ver', err: 'Le ver a refusé la bouchée : ',
+    done: '✅ gobé', errSt: '🤢', cancelled: '🤚 arrêté à moitié (recoller = reprend)',
+    queued: '😴 en file, à son tour bientôt', processing: '📦 ffmpeg emballe…',
+    stop: '■ Stop', empty: 'File vide et le ver crève la faim. Collez un lien.',
+    hungryMsg: 'HI ! Le ver a faim : collez un lien 🍽️', stats: (n,bytes) => `Ventre : <b>${n}</b> sur 8 · gobés <b>${bytes}</b>`,
+    footer1: 'Gratuit pour toujours, comme un free leech bien élevé.', footer2: '0 traqueur, 0 compte, 0 pub.' },
+  ru: { title: 'FreeLeech — вставь ссылку, качай, хвастайся ratio', tagline: 'Вставь ссылку. Червь сделает остальное.',
+    dlIn: 'Загрузки в:', btn: 'ЖРИ, ЧЕРВЬ!', placeholder: 'Вставь ссылку (YouTube, m3u8, mp4, что угодно)…',
+    queue: '🪱 Очередь червя', err: 'Червь отверг кусок: ',
+    done: '✅ проглочено', errSt: '🤢', cancelled: '🤚 остановлено на половинке (вставь снова = продолжит)',
+    queued: '😴 в очереди, ждёт своей порции', processing: '📦 ffmpeg упаковывает…',
+    stop: '■ Стоп', empty: 'Очередь пуста, червь вылизывает миску. Вставь ссылку.',
+    hungryMsg: 'HI! Червь голоден: вставь ссылку 🍽️', stats: (n,bytes) => `Брюхо: <b>${n}</b> из 8 · проглочено <b>${bytes}</b>`,
+    footer1: 'Бесплатно навсегда, как вежливый free leech.', footer2: '0 трекеров, 0 аккаунтов, 0 рекламы.' },
+};
+/* ---------- bandierine SVG (Windows non ha i glifi emoji) ---------- */
+const FLAG = {
+  it: '<rect width="18" height="13" fill="#fff"/><rect width="6" height="13" fill="#009246"/><rect x="12" width="6" height="13" fill="#ce2b37"/>',
+  en: '<defs><clipPath id="ukc"><rect width="18" height="13" rx="2.5"/></clipPath></defs><g clip-path="url(#ukc)"><rect width="18" height="13" fill="#012169"/><path d="M0,0 18,13 M18,0 0,13" stroke="#fff" stroke-width="2.8"/><path d="M-1,-1 19,14 M19,-1 -1,14" stroke="#C8102E" stroke-width="1.2"/><path d="M9,0V13 M0,6.5H18" stroke="#fff" stroke-width="3.6"/><path d="M9,0V13 M0,6.5H18" stroke="#C8102E" stroke-width="2.1"/></g>',
+  de: '<rect width="18" height="13" rx="2.5" fill="#151515"/><rect y="4.34" width="18" height="4.33" fill="#dd0000"/><rect y="8.67" width="18" height="4.33" fill="#ffce00"/>',
+  es: '<rect width="18" height="13" rx="2.5" fill="#aa151b"/><rect y="3.25" width="18" height="6.5" fill="#f1bf00"/>',
+  fr: '<rect width="18" height="13" rx="2.5" fill="#fff"/><rect width="6" height="13" fill="#0055a4"/><rect x="12" width="6" height="13" fill="#ef4135"/>',
+  ru: '<rect width="18" height="13" rx="2.5" fill="#fff"/><rect y="4.34" width="18" height="4.33" fill="#0039a6"/><rect y="8.67" width="18" height="4.33" fill="#d52b1e"/>',
+};
+const NOME = { it: 'Italiano', en: 'English', de: 'Deutsch', es: 'Español', fr: 'Français', ru: 'Русский' };
+$('#lang').innerHTML = Object.keys(FLAG).map(l =>
+  `<button data-l="${l}" title="${NOME[l]}" aria-label="${NOME[l]}"><svg viewBox="0 0 18 13" width="18" height="13">${FLAG[l]}</svg></button>`).join('');
+
+let LANG = new URLSearchParams(location.search).get('lang') || localStorage.getItem('fl-lang') || (navigator.language || 'it').slice(0,2);
+if (!I18N[LANG]) LANG = 'it';
+function applyLang() {
+  const T = I18N[LANG];
+  document.documentElement.lang = LANG;
+  document.title = T.title;
+  $('#url').placeholder = T.placeholder;
+  document.querySelectorAll('[data-t]').forEach(el => { const k = el.dataset.t; if (k === 'hungryMsg') return; el.textContent = T[k] ?? ''; });
+  $('#pigfame').textContent = T.hungryMsg;
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === LANG));
+  localStorage.setItem('fl-lang', LANG);
+  render(LAST);
+}
+$('#lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { LANG = b.dataset.l; applyLang(); } });
+
+/* ---------- saldanadanaio: la pancia ---------- */
+const CAPACITA = 8;
+const pancia = { lastDone: new Set() };
+function piggyUpdate(jobs) {
+  const food = jobs.filter(j => ['done','downloading','queued','processing'].includes(j.status)).length;
+  const pctFill = Math.min(1, food / CAPACITA);
+  const H = 44, h = H * pctFill;
+  $('#bava').setAttribute('height', h);
+  $('#bava').setAttribute('y', 126 - h);
+  $('#bollicina').style.opacity = pctFill > .1 ? 1 : 0;
+  const piggy = $('#piggy');
+  const hungry = jobs.length === 0;
+  piggy.classList.toggle('hungry', hungry);
+  const doneBytes = jobs.filter(j => j.status === 'done').reduce((s,j) => s + (j.filesize||0), 0);
+  $('#pigstats').innerHTML = I18N[LANG].stats(food, fmt(doneBytes));
+  $('#pigstats').hidden = hungry;
+  $('#pigfame').hidden = !hungry;
+  // monetina per ogni job appena finito
+  for (const j of jobs.filter(j => j.status === 'done')) {
+    if (!pancia.lastDone.has(j.id)) {
+      pancia.lastDone.add(j.id);
+      if (pancia.lastDone.size > 1 && LAST) dropCoin(); // non piovere monetine al primo caricamento
+    }
+  }
+  [...pancia.lastDone].forEach(id => { if (!jobs.some(j => j.id === id && j.status === 'done')) pancia.lastDone.delete(id); });
+}
+function dropCoin() {
+  const c = document.createElement('div');
+  c.className = 'moneta'; c.textContent = '↓';
+  $('#monetiere').appendChild(c);
+  setTimeout(() => c.remove(), 1000);
+}
+
+/* ---------- logica (invariata) ---------- */
+fetch('/api/health').then(r => r.json()).then(h => $('#dir').textContent = h.downloadDir).catch(()=>{});
 
 $('#f').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -75,23 +365,31 @@ $('#f').addEventListener('submit', async (e) => {
     const r = await fetch('/api/jobs', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({url}) });
     if (!r.ok) throw new Error((await r.json()).detail || 'HTTP ' + r.status);
     $('#url').value = ''; poll();
-  } catch (ex) { $('#err').textContent = ex.message || String(ex); }
+  } catch (ex) { $('#err').textContent = I18N[LANG].err + (ex.message || String(ex)); }
   $('#go').disabled = false; $('#url').focus();
 });
 
+let LAST = null;
 function li(j) {
+  const T = I18N[LANG];
   const pct = Math.max(2, Math.round(j.pct));
   const run = j.status === 'queued' || j.status === 'downloading' || j.status === 'processing';
-  const st = j.status === 'done' ? '<span class="st-done">✓ fatto' + (j.filesize ? ' · ' + fmt(j.filesize) : '') + '</span>'
-           : j.status === 'error' ? '<span class="st-error">✗ ' + esc((j.error||'errore').slice(0,90)) + '</span>'
-           : j.status === 'cancelled' ? '<span class="st-cancel">⏹ fermato</span>'
-           : j.status === 'queued' ? 'in coda'
-           : j.status === 'processing' ? 'rimontaggio ffmpeg…'
-           : Math.round(j.pct) + '% · ' + fmt(j.speedBps||0) + '/s' + (j.etaSec != null ? ' · ' + j.etaSec + 's' : '');
+  const st = j.status === 'done' ? '<span class="st-done">' + T.done + (j.filesize ? ' · ' + fmt(j.filesize) : '') + '</span>'
+           : j.status === 'error' ? '<span class="st-error">' + T.errSt + ' ' + esc((j.error||'errore').slice(0,90)) + '</span>'
+           : j.status === 'cancelled' ? '<span class="st-cancel">' + T.cancelled + '</span>'
+           : j.status === 'queued' ? T.queued
+           : j.status === 'processing' ? T.processing
+           : '🌀 ' + Math.round(j.pct) + '% · ' + fmt(j.speedBps||0) + '/s' + (j.etaSec != null ? ' · ' + j.etaSec + 's' : '');
   const btn = run
-    ? `<button class="btn" data-act="stop" data-id="${j.id}" title="Ferma il download">■ Ferma</button>`
-    : `<button class="btn ghost" data-act="rm" data-id="${j.id}" title="Togli dalla lista">✕</button>`;
+    ? `<button class="btn" data-act="stop" data-id="${j.id}">${T.stop}</button>`
+    : `<button class="btn ghost" data-act="rm" data-id="${j.id}" title="✕">✕</button>`;
   return `<li class="${j.status}"><div class="row"><span class="title">${esc(j.title || j.url)}</span><span class="meta">${st} ${btn}</span></div><div class="bar"><i style="width:${j.status==='error'||j.status==='cancelled'?100:pct}%"></i></div></li>`;
+}
+function render(jobs) {
+  if (jobs === null) return;
+  $('#jobs').innerHTML = jobs.length
+    ? jobs.map(li).join('')
+    : `<div class="vuoto"><span class="w">🪱</span> ${esc(I18N[LANG].empty)}</div>`;
 }
 
 $('#jobs').addEventListener('click', async (e) => {
@@ -107,12 +405,24 @@ $('#jobs').addEventListener('click', async (e) => {
 
 async function poll() {
   try {
-    const { jobs } = await (await fetch('/api/jobs')).json();
-    $('#jobs').innerHTML = jobs.map(li).join('');
+    let jobs = (await (await fetch('/api/jobs')).json()).jobs;
+    if (FINTO) { // ?finto=1 → dati finti per screenshot/test
+      jobs = FINTO;
+    }
+    LAST = jobs;
+    render(jobs); piggyUpdate(jobs);
     return jobs.some(j => j.status === 'queued' || j.status === 'downloading' || j.status === 'processing');
   } catch { return false; }
 }
-setInterval(async () => { await poll(); }, 1000);
+const FINTO = new URLSearchParams(location.search).has('finto') ? [
+  { id:'f1', url:'https://example.com/video-uno.mp4', title:'video-uno', status:'done', pct:100, filesize:1.6e9 },
+  { id:'f2', url:'https://example.com/video-due.mp4', title:'video-due', status:'done', pct:100, filesize:3.2e9 },
+  { id:'f3', url:'https://example.com/granhls.m3u8', title:'gran-hls', status:'downloading', pct:42, speedBps:1.3e7, etaSec:210 },
+  { id:'f4', url:'https://example.com/prossimo.mp4', title:'prossimo', status:'queued', pct:0 },
+] : null;
+applyLang();
+poll();
+setInterval(poll, 1000);
 </script>
 </body>
 </html>

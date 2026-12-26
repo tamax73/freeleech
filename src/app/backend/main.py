@@ -122,11 +122,16 @@ def panel():
     return FileResponse(Path(__file__).parent / "static" / "index.html")
 
 
+@app.get("/logo.svg", include_in_schema=False)
+def logo():
+    return FileResponse(Path(__file__).parent / "static" / "logo.svg", media_type="image/svg+xml")
+
+
 @app.post("/api/jobs")
 def create_job(body: JobIn):
     url = body.url.strip()
     if not re.match(r"^https?://", url):
-        raise HTTPException(422, "URL http/https non valido")
+        raise HTTPException(422, "URL http/https non valido / invalid URL")
     job_id = uuid.uuid4().hex[:10]
     with LOCK:
         JOBS[job_id] = {

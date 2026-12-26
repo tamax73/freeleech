@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="FreeLeech: verme che scarica">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5dd879"/>
+      <stop offset="1" stop-color="#1e8f57"/>
+    </linearGradient>
+    <linearGradient id="badge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff8a3d"/>
+      <stop offset="1" stop-color="#f2540b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- piastrina arrotondata (functiona anche da favicon) -->
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="#131a24"/>
+
+  <!-- ombra sotto il verme -->
+  <ellipse cx="128" cy="224" rx="72" ry="10" fill="#000" opacity=".28"/>
+
+  <!-- linee di velocità: il verme è lanciatissimo -->
+  <g stroke="#35d0ba" stroke-width="8" stroke-linecap="round" opacity=".9">
+    <path d="M20 118 h20"/>
+    <path d="M14 140 h16"/>
+    <path d="M24 162 h16"/>
+  </g>
+
+  <!-- corpo ad arco (vista laterale, coda in alto a destra, testa in basso a sinistra) -->
+  <path d="M196,174 A80,80 0 1 0 60,148" fill="none" stroke="url(#body)"
+        stroke-width="62" stroke-linecap="round"/>
+
+  <!-- anelli del segmento, più fitti verso la coda -->
+  <g stroke="#0f5b38" stroke-width="6" opacity=".5" stroke-linecap="round">
+    <path d="M42,132 L90,132"/>
+    <path d="M50,104 L96,110"/>
+    <path d="M64,80 L104,92"/>
+    <path d="M86,60 L118,78"/>
+    <path d="M112,48 L136,70"/>
+    <path d="M142,44 L154,68"/>
+    <path d="M168,52 L170,78"/>
+    <path d="M190,68 L184,92"/>
+    <path d="M206,92 L194,112"/>
+  </g>
+
+  <!-- occhio grande (lato sinistro, più avanti) -->
+  <circle cx="74" cy="134" r="16" fill="#fff"/>
+  <circle cx="69" cy="138" r="7.5" fill="#10151f"/>
+  <circle cx="66" cy="134" r="2.5" fill="#fff"/>
+  <!-- occhio piccolo (lato destro, dietro) -->
+  <circle cx="101" cy="144" r="11" fill="#fff" opacity=".95"/>
+  <circle cx="98" cy="146" r="5" fill="#10151f"/>
+
+  <!-- sorriso largo con ghigno da leecher -->
+  <path d="M66,158 Q84,176 102,156 Q84,166 66,158 Z" fill="#3a1d12"/>
+  <path d="M78,164 Q84,170 92,162 Q86,166 78,164 Z" fill="#ff5d8f"/>
+  <!-- dentino -->
+  <path d="M70,158 l4,7 l4,-6 Z" fill="#fff"/>
+
+  <!-- badge download sulla schiena -->
+  <circle cx="150" cy="64" r="41" fill="url(#badge)" stroke="#7c2d05" stroke-width="5"/>
+  <g stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M150,42 V72"/>
+    <path d="M134,60 L150,77 L166,60"/>
+    <path d="M132,87 H168"/>
+  </g>
+</svg>
