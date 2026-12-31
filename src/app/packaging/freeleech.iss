@@ -29,6 +29,10 @@ Name: "ita"; MessagesFile: "compiler:Languages\Italian.isl"
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
+[InstallDelete]
+; upgrade pulito: via i file vecchi (incl. l'ffmpeg bundled delle build 0.1.0 precedenti)
+Type: filesandordirs; Name: "{app}"
+
 [Files]
 Source: "dist\FreeLeech\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 

@@ -33,6 +33,11 @@ def _res(rel: str) -> Path:
 
 
 def _ffmpeg_location() -> str | None:
+    # priorita': ffmpeg scaricato dall'app (primo avvio), poi quello bundled
+    # nei build dev, poi None = cerca nel PATH (sviluppo).
+    appdir = (Path(os.environ.get("APPDATA") or (Path.home() / ".config"))) / "FreeLeech" / "ffmpeg"
+    if (appdir / "ffmpeg.exe").exists() or (appdir / "ffmpeg").exists():
+        return str(appdir)
     if _MEIPASS:
         p = Path(_MEIPASS) / "ffmpeg"
         if (p / "ffmpeg.exe").exists() or (p / "ffmpeg").exists():

@@ -17,9 +17,10 @@ DIST = HERE / "dist"
 ICON = HERE / "freeleech.ico"
 VERSION = "0.1.0"
 
+# FFmpeg NON e' piu' bundled: viene scaricato dall'app al primo avvio in
+# %APPDATA%\FreeLeech\ffmpeg (setup cosi' resta sotto i 100 MB delle release).
+# Se FFMPEG_DIR e' impostata, ffmpeg viene comunque bundled (build dev/offline).
 FFMPEG_DIR = Path(os.environ.get("FFMPEG_DIR", ""))
-if not (FFMPEG_DIR / "ffmpeg.exe").exists():
-    sys.exit("Imposta FFMPEG_DIR alla cartella bin di ffmpeg (con ffmpeg.exe e ffprobe.exe)")
 
 if not ICON.exists():
     subprocess.check_call([str(VENV / "python"), str(HERE / "make_icon.py")])
@@ -31,12 +32,13 @@ args = [
     "--distpath", str(DIST), "--workpath", str(HERE / "build"),
     "--specpath", str(HERE / "build"),
     "--add-data", f"{BACKEND / 'static'};static",
-    "--add-binary", f"{FFMPEG_DIR / 'ffmpeg.exe'};ffmpeg",
-    "--add-binary", f"{FFMPEG_DIR / 'ffprobe.exe'};ffmpeg",
     "--collect-all", "yt_dlp",
     "--collect-submodules", "uvicorn",
     str(BACKEND / "run.py"),
 ]
+if (FFMPEG_DIR / "ffmpeg.exe").exists():
+    args += ["--add-binary", f"{FFMPEG_DIR / 'ffmpeg.exe'};ffmpeg",
+             "--add-binary", f"{FFMPEG_DIR / 'ffprobe.exe'};ffmpeg"]
 subprocess.check_call(args)
 
 exe = DIST / "FreeLeech" / "FreeLeech.exe"

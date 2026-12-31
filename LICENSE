@@ -22,11 +22,11 @@ SOFTWARE.
 
 ---
 
-Bundled components:
+Bundled/downloaded components:
 
-This distribution bundles FFmpeg (https://ffmpeg.org), licensed under the
-GNU General Public License v3 (or, at your option, later). FFmpeg is used as
-a separate executable process; its full source is available from ffmpeg.org.
+FFmpeg (https://ffmpeg.org), licensed under the GNU General Public License v3
+(or, at your option, later), is fetched by the application on first launch
+directly from ffmpeg.org; its source is available there.
 
-This distribution depends on yt-dlp (https://github.com/yt-dlp/yt-dlp),
-public domain / Unlicense.
+yt-dlp (https://github.com/yt-dlp/yt-dlp), public domain / Unlicense, is
+embedded in the application.

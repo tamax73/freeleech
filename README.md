@@ -23,7 +23,8 @@ No accounts, no trackers, no ads, no premium tier — MIT licensed, forever free
 - Pick your own download folder (✎ next to the path)
 - 6 languages: IT · EN · DE · ES · FR · RU — auto-detected, switchable
 - Powered by [yt-dlp](https://github.com/yt-dlp/yt-dlp) and
-  [FFmpeg](https://ffmpeg.org), both bundled — nothing else to install
+  [FFmpeg](https://ffmpeg.org). FFmpeg is fetched automatically on first launch
+  (one-time, ~90 MB, into the app's own folder) — nothing else to install
 
 ## What it can download
 
@@ -64,8 +65,8 @@ generates is the download you asked for.
 
 - Download what you have the right to download. FreeLeech doesn't care what the
   link is, but your local law might.
-- FFmpeg is bundled as a separate executable under GPLv3; yt-dlp is public domain.
-  FreeLeech's own code is MIT.
+- FFmpeg is downloaded on first launch from ffmpeg.org and is licensed under
+  the GNU GPL v3; yt-dlp is public domain. FreeLeech's own code is MIT.
 
 ## Run from source
 
