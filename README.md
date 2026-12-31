@@ -89,7 +89,8 @@ Build a Windows package: `src/app/packaging/build.py` (PyInstaller) +
 
 MIT — see [LICENSE](LICENSE).
 
-Made by Alessandro - [Officina IA](https://officinaia.com)
+Made by Alessandro - [Officina IA](https://officinaia.com) ·
+Site security: [GuardianeCode](https://guardianecode.com)
 
 *Netflix, Prime Video, DAZN and any other names mentioned are trademarks of
 their respective owners, used for compatibility disclosure only.*

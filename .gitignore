@@ -11,3 +11,6 @@ src/app/packaging/build/
 src/app/packaging/dist/
 src/app/packaging/*.zip
 /output/*.zip
+# note interne: restano su disco ma non finiscono nel repo pubblico
+AGENTS.md
+docs/Sessione-Salvata-*.md
