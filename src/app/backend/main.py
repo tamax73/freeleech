@@ -3,6 +3,7 @@
 # Avvio dev: uvicorn main:app --host 127.0.0.1 --port 8793
 import os
 import re
+import sys
 import threading
 import time
 import uuid
@@ -15,8 +16,66 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 APP_VERSION = "0.1.0"
-DOWNLOAD_DIR = Path(os.environ.get("FREELEECH_DIR", Path.home() / "Downloads" / "FreeLeech"))
+DEFAULT_DIR = Path.home() / "Downloads" / "FreeLeech"
 MAX_CONCURRENT = int(os.environ.get("FREELEECH_CONCURRENCY", "2"))
+
+# In modalità congelata (PyInstaller) le risorse stanno in _MEIPASS e ffmpeg
+# arriva bundled accanto all'exe: niente dipendenze dal PATH dell'utente.
+_MEIPASS = getattr(sys, "_MEIPASS", None)
+
+
+def _res(rel: str) -> Path:
+    if _MEIPASS:
+        p = Path(_MEIPASS) / rel
+        if p.exists():
+            return p
+    return Path(__file__).parent / rel
+
+
+def _ffmpeg_location() -> str | None:
+    if _MEIPASS:
+        p = Path(_MEIPASS) / "ffmpeg"
+        if (p / "ffmpeg.exe").exists() or (p / "ffmpeg").exists():
+            return str(p)
+    return None
+
+
+def _config_path() -> Path:
+    """Config file dell'utente (mai nel repo/della app: zero dati personali)."""
+    env = os.environ.get("FREELEECH_CONFIG")
+    if env:
+        return Path(env)
+    appdata = os.environ.get("APPDATA")
+    if os.name == "nt" and appdata:
+        return Path(appdata) / "FreeLeech" / "config.json"
+    return Path.home() / ".config" / "freeleech" / "config.json"
+
+
+CONFIG_PATH = _config_path()
+
+
+def _load_settings() -> dict:
+    try:
+        import json
+        return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _save_settings(s: dict) -> None:
+    import json
+    CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    CONFIG_PATH.write_text(json.dumps(s, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def current_download_dir() -> Path:
+    """Priorità: env FREELEECH_DIR > setting utente > ~/Downloads/FreeLeech."""
+    env = os.environ.get("FREELEECH_DIR")
+    if env:
+        return Path(env)
+    d = _load_settings().get("downloadDir")
+    return Path(d) if d else DEFAULT_DIR
+
 
 app = FastAPI(title="FreeLeech", version=APP_VERSION)
 JOBS: dict[str, dict] = {}
@@ -26,6 +85,10 @@ SEMAPHORE = threading.Semaphore(MAX_CONCURRENT)
 
 class JobIn(BaseModel):
     url: str
+
+
+class SettingsIn(BaseModel):
+    downloadDir: str
 
 
 def _pct(d: dict):
@@ -64,8 +127,10 @@ def _run(job_id: str, url: str):
                     j["status"] = "processing"  # merge/remux ffmpeg
                     j["pct"] = 100.0
 
+        dl_dir = current_download_dir()
+        dl_dir.mkdir(parents=True, exist_ok=True)
         opts = {
-            "outtmpl": str(DOWNLOAD_DIR / "%(title)s [%(id)s].%(ext)s"),
+            "outtmpl": str(dl_dir / "%(title)s [%(id)s].%(ext)s"),
             "progress_hooks": [hook],
             "quiet": True,
             "no_warnings": True,
@@ -73,6 +138,9 @@ def _run(job_id: str, url: str):
             "retries": 3,
             "fragment_retries": 3,
         }
+        ffloc = _ffmpeg_location()
+        if ffloc:
+            opts["ffmpeg_location"] = ffloc
         try:
             with LOCK:
                 j = JOBS.get(job_id)
@@ -114,17 +182,71 @@ def _run(job_id: str, url: str):
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "version": APP_VERSION, "downloadDir": str(DOWNLOAD_DIR)}
+    return {"ok": True, "version": APP_VERSION, "downloadDir": str(current_download_dir())}
+
+
+@app.get("/api/settings")
+def get_settings():
+    return {"downloadDir": str(current_download_dir()), "configPath": str(CONFIG_PATH)}
+
+
+@app.put("/api/settings")
+def put_settings(body: SettingsIn):
+    raw = body.downloadDir.strip().strip('"')
+    if not raw:
+        raise HTTPException(422, "Cartella vuota / empty path")
+    p = Path(raw).expanduser()
+    try:
+        p = p.resolve(strict=False)
+        p.mkdir(parents=True, exist_ok=True)
+        probe = p / ".freeleech-write-test"
+        probe.touch()
+        probe.unlink()
+    except Exception as e:
+        raise HTTPException(422, f"Cartella non valida o non scrivibile / invalid or unwritable folder: {e}")
+    s = _load_settings()
+    s["downloadDir"] = str(p)
+    _save_settings(s)
+    return {"ok": True, "downloadDir": str(p)}
+
+
+@app.post("/api/settings/pick")
+def pick_dir():
+    """Finestra nativa di scelta cartella: il backend gira sulla stessa macchina
+    del pannello, quindi il dialog appare sullo schermo dell'utente."""
+    try:
+        import tkinter as tk
+        from tkinter import filedialog
+    except Exception:
+        raise HTTPException(501, "Dialog non disponibile su questo sistema / dialog unavailable")
+    result = {"path": None}
+
+    def _pick():
+        root = tk.Tk()
+        root.withdraw()
+        root.attributes("-topmost", True)
+        try:
+            result["path"] = filedialog.askdirectory(
+                title="FreeLeech — cartella download",
+                initialdir=str(current_download_dir()),
+            ) or None
+        finally:
+            root.destroy()
+
+    t = threading.Thread(target=_pick, daemon=True)
+    t.start()
+    t.join(300)  # l'utente ha 5 minuti per scegliere
+    return {"downloadDir": result["path"]}
 
 
 @app.get("/", include_in_schema=False)
 def panel():
-    return FileResponse(Path(__file__).parent / "static" / "index.html")
+    return FileResponse(_res("static/index.html"))
 
 
 @app.get("/logo.svg", include_in_schema=False)
 def logo():
-    return FileResponse(Path(__file__).parent / "static" / "logo.svg", media_type="image/svg+xml")
+    return FileResponse(_res("static/logo.svg"), media_type="image/svg+xml")
 
 
 @app.post("/api/jobs")
@@ -185,4 +307,4 @@ def delete_job(job_id: str):
     return {"ok": True}
 
 
-DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
+current_download_dir().mkdir(parents=True, exist_ok=True)

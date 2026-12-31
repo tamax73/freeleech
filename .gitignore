@@ -6,3 +6,8 @@ __pycache__/
 *.mk4
 *.webm
 .venv*/
+# artefatti di build (rigenerati, troppo grossi per git)
+src/app/packaging/build/
+src/app/packaging/dist/
+src/app/packaging/*.zip
+/output/*.zip

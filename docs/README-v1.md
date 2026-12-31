@@ -1,0 +1,78 @@
+# 🪱 FreeLeech
+
+**Paste a link. The worm handles the rest.**
+
+FreeLeech is a small, free, local download manager: paste a link, get the file.
+No accounts, no trackers, no ads, no premium tier — MIT licensed, forever free.
+
+![screenshot placeholder](docs/screenshot.png)
+
+## What it does
+
+- One input: paste any link, hit **LEECH IT!**
+- Queue with progress, speed, ETA, stop/resume (a stopped download resumes
+  where it left off when you paste the same link again)
+- Pick your own download folder (✎ next to the path)
+- 6 languages: IT · EN · DE · ES · FR · RU — auto-detected, switchable
+- Powered by [yt-dlp](https://github.com/yt-dlp/yt-dlp) and
+  [FFmpeg](https://ffmpeg.org), both bundled — nothing else to install
+
+## What it can download
+
+| Source | Works? |
+|---|---|
+| YouTube (video, audio pages) | ✅ |
+| Thousands of other sites supported by yt-dlp | ✅ |
+| Direct file links (`.mp4`, `.mkv`, `.mp3`, …) | ✅ |
+| HLS streams (`.m3u8`) without DRM (incl. AES-128) | ✅ |
+| DRM-protected streaming (Netflix, Prime, DAZN, …) | ❌ not in v1 |
+| Playlists | ⚠️ single video per paste (v1) |
+
+> **Honesty corner:** "if it's downloadable, it downloads" — where
+> "downloadable" means without extracting DRM keys. Widevine-protected content
+> needs a CDM and key extraction; that may come later as an optional module.
+
+## Install (Windows x64)
+
+1. Download `FreeLeech-<version>-setup.zip` from the [latest release](../../releases)
+2. Unzip and run `FreeLeech-<version>-setup.exe`
+3. Tick "Create desktop icon" if you like that sort of thing
+
+The app runs a small local server and opens its panel in your browser
+(`http://127.0.0.1:8793`). It never talks to anyone except the site you're
+downloading from. Settings live in `%APPDATA%\FreeLeech\config.json`;
+downloads go where you choose.
+
+## Privacy
+
+Zero telemetry, zero analytics, zero accounts. The only network traffic FreeLeech
+generates is the download you asked for.
+
+## Legal decencies
+
+- Download what you have the right to download. FreeLeech doesn't care what the
+  link is, but your local law might.
+- FFmpeg is bundled as a separate executable under GPLv3; yt-dlp is public domain.
+  FreeLeech's own code is MIT.
+
+## Run from source
+
+```bash
+cd src/app
+python -m venv .venv && .venv/Scripts/pip install -r backend/requirements.txt
+cd backend
+../.venv/Scripts/python -m uvicorn main:app --host 127.0.0.1 --port 8793
+```
+
+Build a Windows package: `src/app/packaging/build.py` (PyInstaller) +
+`freeleech.iss` (Inno Setup).
+
+## Roadmap
+
+- Optional Widevine L3 decryption module (bring your own CDM)
+- Playlist support in the UI
+- Browser extension that hands links to the app
+
+## License
+
+MIT — see [LICENSE](LICENSE).

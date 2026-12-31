@@ -40,6 +40,19 @@
   .lang button.on { opacity: 1; background: #ffffff14; box-shadow: inset 0 0 0 1px var(--line); }
   .tag { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
   .tag b { color: var(--green-2); font-weight: 600; }
+  .dirbtn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 12px; padding: 0 2px; vertical-align: 1px; }
+  .dirbtn:hover { color: var(--green-2); }
+  #dirrow { display: flex; gap: 8px; align-items: center; margin: 8px 4px 0; }
+  #dirrow input {
+    flex: 1; background: #0d1520; border: 1px solid var(--line); border-radius: 8px;
+    color: var(--ink); font: inherit; font-size: 13px; padding: 7px 10px; min-width: 0;
+  }
+  #dirrow button {
+    background: #1d2c3d; border: 1px solid var(--line); border-radius: 8px; color: var(--ink);
+    font: inherit; font-size: 13px; padding: 7px 12px; cursor: pointer; white-space: nowrap;
+  }
+  #dirrow button:hover { border-color: var(--green); }
+  #dirrow button.save { background: var(--green); border-color: var(--green); color: #06220f; font-weight: 700; }
 
   /* ---------- scatola incolla ---------- */
   .paste {
@@ -158,7 +171,13 @@
         <div class="lang" id="lang" title="lingua / language">
         </div>
       </div>
-      <div class="tag"><span data-t="tagline"></span><br><span data-t="dlIn"></span> <b id="dir">…</b></div>
+      <div class="tag"><span data-t="tagline"></span><br><span data-t="dlIn"></span> <b id="dir">…</b>
+        <button class="dirbtn" id="diredit" title="cambia cartella / change folder" aria-label="change folder">✎</button></div>
+      <div id="dirrow" hidden>
+        <input id="dirinput" spellcheck="false">
+        <button id="dirpick" data-t="dirPick"></button>
+        <button id="dirsave" class="save" data-t="dirSave"></button>
+      </div>
     </div>
   </header>
 
@@ -250,7 +269,7 @@ const I18N = {
     queued: '😴 in coda, aspetta il suo turno', processing: '📦 ffmpeg sta impacchettando…',
     stop: '■ Ferma', empty: 'La coda è vuota e il verme fa la fame. Incolla un link.',
     hungryMsg: 'HI! Il verme ha fame: incolla un link 🍽️', stats: (n,bytes) => `Pancia piena: <b>${n}</b> di 8 · inghiottiti <b>${bytes}</b>`,
-    footer1: 'Gratuito per sempre, come un free leech beneducato.', footer2: '0 tracker, 0 account, 0 pubblicità.' },
+    dirPick: '📁 Sfoglia…', dirSave: 'Salva', footer1: 'Gratuito per sempre, come un free leech beneducato.', footer2: '0 tracker, 0 account, 0 pubblicità.' },
   en: { title: 'FreeLeech — paste, download, brag about your ratio', tagline: 'Paste a link. The worm handles the rest.',
     dlIn: 'Downloads to:', btn: 'LEECH IT!', placeholder: 'Paste the link here (YouTube, m3u8, mp4, whatever)…',
     queue: '🪱 The worm’s queue', err: 'The worm refused the bite: ',
@@ -258,7 +277,7 @@ const I18N = {
     queued: '😴 queued, waiting its turn', processing: '📦 ffmpeg is wrapping it up…',
     stop: '■ Stop', empty: 'Queue is empty and the worm is starving. Paste a link.',
     hungryMsg: 'HI! The worm is hungry: paste a link 🍽️', stats: (n,bytes) => `Belly: <b>${n}</b> of 8 · gulped <b>${bytes}</b>`,
-    footer1: 'Free forever, like a well-mannered free leech.', footer2: '0 trackers, 0 accounts, 0 ads.' },
+    dirPick: '📁 Browse…', dirSave: 'Save', footer1: 'Free forever, like a well-mannered free leech.', footer2: '0 trackers, 0 accounts, 0 ads.' },
   de: { title: 'FreeLeech — einfügen, laden, Ratio angeben', tagline: 'Link einfügen. Der Wurm macht den Rest.',
     dlIn: 'Downloads nach:', btn: 'WURM LOSET!', placeholder: 'Link hier einfügen (YouTube, m3u8, mp4, was auch immer)…',
     queue: '🪱 Der Wurm-Queue', err: 'Der Wurm hat den Bissen abgelehnt: ',
@@ -266,7 +285,7 @@ const I18N = {
     queued: '😴 in der Schlange, wartet', processing: '📦 ffmpeg packt ein…',
     stop: '■ Stopp', empty: 'Queue ist leer, der Wurm hungert. Link einfügen.',
     hungryMsg: 'HI! Der Wurm hat Hunger: Link einfügen 🍽️', stats: (n,bytes) => `Bauch: <b>${n}</b> von 8 · verschlungen <b>${bytes}</b>`,
-    footer1: 'Für immer frei, wie ein wohlerzogener Freeleech.', footer2: '0 Tracker, 0 Konten, 0 Werbung.' },
+    dirPick: '📁 Durchsuchen…', dirSave: 'Speichern', footer1: 'Für immer frei, wie ein wohlerzogener Freeleech.', footer2: '0 Tracker, 0 Konten, 0 Werbung.' },
   es: { title: 'FreeLeech — pega, descarga, presume de ratio', tagline: 'Pega un enlace. El gusano hace el resto.',
     dlIn: 'Descargas en:', btn: '¡LEECH IT!', placeholder: 'Pega aquí el enlace (YouTube, m3u8, mp4, lo que sea)…',
     queue: '🪱 La cola del gusano', err: 'El gusano rechazó el bocado: ',
@@ -274,7 +293,7 @@ const I18N = {
     queued: '😴 en cola, le toca luego', processing: '📦 ffmpeg empaquetando…',
     stop: '■ Parar', empty: 'Cola vacía y el gusano pasando hambre. Pega un enlace.',
     hungryMsg: 'HI! El gusano tiene hambre: pega un enlace 🍽️', stats: (n,bytes) => `Tripa: <b>${n}</b> de 8 · tragados <b>${bytes}</b>`,
-    footer1: 'Gratis para siempre, como un free leech bien educado.', footer2: '0 rastreadores, 0 cuentas, 0 publicidad.' },
+    dirPick: '📁 Explorar…', dirSave: 'Guardar', footer1: 'Gratis para siempre, como un free leech bien educado.', footer2: '0 rastreadores, 0 cuentas, 0 publicidad.' },
   fr: { title: 'FreeLeech — collez, téléchargez, vantez votre ratio', tagline: 'Collez un lien. Le ver gère le reste.',
     dlIn: 'Téléchargements dans :', btn: 'LEECH IT !', placeholder: 'Collez le lien ici (YouTube, m3u8, mp4, ce que vous voulez)…',
     queue: '🪱 La file du ver', err: 'Le ver a refusé la bouchée : ',
@@ -282,7 +301,7 @@ const I18N = {
     queued: '😴 en file, à son tour bientôt', processing: '📦 ffmpeg emballe…',
     stop: '■ Stop', empty: 'File vide et le ver crève la faim. Collez un lien.',
     hungryMsg: 'HI ! Le ver a faim : collez un lien 🍽️', stats: (n,bytes) => `Ventre : <b>${n}</b> sur 8 · gobés <b>${bytes}</b>`,
-    footer1: 'Gratuit pour toujours, comme un free leech bien élevé.', footer2: '0 traqueur, 0 compte, 0 pub.' },
+    dirPick: '📁 Parcourir…', dirSave: 'Enregistrer', footer1: 'Gratuit pour toujours, comme un free leech bien élevé.', footer2: '0 traqueur, 0 compte, 0 pub.' },
   ru: { title: 'FreeLeech — вставь ссылку, качай, хвастайся ratio', tagline: 'Вставь ссылку. Червь сделает остальное.',
     dlIn: 'Загрузки в:', btn: 'ЖРИ, ЧЕРВЬ!', placeholder: 'Вставь ссылку (YouTube, m3u8, mp4, что угодно)…',
     queue: '🪱 Очередь червя', err: 'Червь отверг кусок: ',
@@ -290,7 +309,7 @@ const I18N = {
     queued: '😴 в очереди, ждёт своей порции', processing: '📦 ffmpeg упаковывает…',
     stop: '■ Стоп', empty: 'Очередь пуста, червь вылизывает миску. Вставь ссылку.',
     hungryMsg: 'HI! Червь голоден: вставь ссылку 🍽️', stats: (n,bytes) => `Брюхо: <b>${n}</b> из 8 · проглочено <b>${bytes}</b>`,
-    footer1: 'Бесплатно навсегда, как вежливый free leech.', footer2: '0 трекеров, 0 аккаунтов, 0 рекламы.' },
+    dirPick: '📁 Обзор…', dirSave: 'Сохранить', footer1: 'Бесплатно навсегда, как вежливый free leech.', footer2: '0 трекеров, 0 аккаунтов, 0 рекламы.' },
 };
 /* ---------- bandierine SVG (Windows non ha i glifi emoji) ---------- */
 const FLAG = {
@@ -353,8 +372,36 @@ function dropCoin() {
   setTimeout(() => c.remove(), 1000);
 }
 
-/* ---------- logica (invariata) ---------- */
-fetch('/api/health').then(r => r.json()).then(h => $('#dir').textContent = h.downloadDir).catch(()=>{});
+/* ---------- cartella download ---------- */
+async function refreshDir() {
+  try { const h = await fetch('/api/health').then(r => r.json()); $('#dir').textContent = h.downloadDir; } catch {}
+}
+refreshDir();
+$('#diredit').addEventListener('click', async () => {
+  const row = $('#dirrow');
+  row.hidden = !row.hidden;
+  if (!row.hidden) {
+    try { const s = await fetch('/api/settings').then(r => r.json()); $('#dirinput').value = s.downloadDir; } catch {}
+    $('#dirinput').focus(); $('#dirinput').select();
+  }
+});
+$('#dirpick').addEventListener('click', async () => {
+  const b = $('#dirpick'); b.disabled = true;
+  try {
+    const r = await fetch('/api/settings/pick', { method: 'POST' }).then(r => r.json());
+    if (r.downloadDir) $('#dirinput').value = r.downloadDir;
+  } catch {}
+  b.disabled = false;
+});
+$('#dirsave').addEventListener('click', async () => {
+  const r = await fetch('/api/settings', {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ downloadDir: $('#dirinput').value }),
+  });
+  if (r.ok) { await refreshDir(); $('#dirrow').hidden = true; $('#err').textContent = ''; }
+  else { const e = await r.json().catch(() => ({})); $('#err').textContent = I18N[LANG].err + (e.detail || r.status); }
+});
+if (new URLSearchParams(location.search).has('showdir')) $('#diredit').click(); // test/screenshot
 
 $('#f').addEventListener('submit', async (e) => {
   e.preventDefault();
