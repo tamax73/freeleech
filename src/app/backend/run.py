@@ -47,13 +47,17 @@ def _ensure_ffmpeg() -> None:
     root = None
     try:
         root = tk.Tk()
-        root.title("FreeLeech - primo avvio")
-        root.geometry("360x110")
+        root.title("FreeLeech - First launch / Primo avvio")
+        root.geometry("360x120")
         root.attributes("-topmost", True)
-        lbl = tk.Label(root, text="Scarico FFmpeg (una volta sola, ~90 MB)...")
-        lbl.pack(pady=(14, 6))
+        lbl = tk.Label(root, text="Downloading FFmpeg (one-time, ~90 MB)...",
+                       font=("Segoe UI", 10))
+        lbl.pack(pady=(12, 0))
+        lbl2 = tk.Label(root, text="Scarico FFmpeg (una volta sola, ~90 MB)...",
+                        font=("Segoe UI", 8), fg="#777777")
+        lbl2.pack()
         bar = ttk.Progressbar(root, length=320, maximum=100)
-        bar.pack()
+        bar.pack(pady=(6, 0))
     except Exception:
         root = None
 
@@ -68,7 +72,11 @@ def _ensure_ffmpeg() -> None:
                         root.after(0, lambda p=n * 100 // tot: bar.configure(value=min(95, p)))
                 urllib.request.urlretrieve(URL, zp, reporthook=hook)
                 if root:
-                    root.after(0, lambda: (lbl.configure(text="Installo FFmpeg..."), bar.configure(value=98)))
+                    def _installing():
+                        lbl.configure(text="Installing FFmpeg...")
+                        lbl2.configure(text="Installo FFmpeg...")
+                        bar.configure(value=98)
+                    root.after(0, _installing)
                 with zipfile.ZipFile(zp) as z:
                     names = [n for n in z.namelist()
                              if n.endswith("/bin/ffmpeg.exe") or n.endswith("/bin/ffprobe.exe")]
