@@ -5,7 +5,7 @@
 FreeLeech is a small, free, local download manager: paste a link, get the file.
 No accounts, no trackers, no ads, no premium tier — MIT licensed, forever free.
 
-![screenshot placeholder](docs/screenshot.png)
+*(screenshot/GIF in arrivo)*
 
 ## What it does
 
@@ -34,7 +34,7 @@ No accounts, no trackers, no ads, no premium tier — MIT licensed, forever free
 
 ## Install (Windows x64)
 
-1. Download `FreeLeech-<version>-setup.zip` from the [latest release](../../releases)
+1. Download `FreeLeech-<version>-setup.zip` from the [latest release](./releases)
 2. Unzip and run `FreeLeech-<version>-setup.exe`
 3. Tick "Create desktop icon" if you like that sort of thing
 
