@@ -51,15 +51,20 @@ Before the first link, the worm is hungry:
 2. Unzip and run `FreeLeech-<version>-setup.exe`
 3. Tick "Create desktop icon" if you like that sort of thing
 
+**First launch:** the panel window stays closed for a minute while a small
+progress dialog downloads FFmpeg (one-time, ~90 MB, from ffmpeg.org). You only
+see it once; after that the panel opens instantly. Internet required for that
+first start.
+
 The app runs a small local server and opens its panel in your browser
-(`http://127.0.0.1:8793`). It never talks to anyone except the site you're
-downloading from. Settings live in `%APPDATA%\FreeLeech\config.json`;
-downloads go where you choose.
+(`http://127.0.0.1:8793`). Besides the site you're downloading from, the only
+thing it ever fetches on its own is FFmpeg, once, at first launch. Settings
+live in `%APPDATA%\FreeLeech\config.json`; downloads go where you choose.
 
 ## Privacy
 
-Zero telemetry, zero analytics, zero accounts. The only network traffic FreeLeech
-generates is the download you asked for.
+Zero telemetry, zero analytics, zero accounts. No phone-home beyond the
+one-time FFmpeg download.
 
 ## Legal decencies
 
@@ -76,6 +81,9 @@ python -m venv .venv && .venv/Scripts/pip install -r backend/requirements.txt
 cd backend
 ../.venv/Scripts/python -m uvicorn main:app --host 127.0.0.1 --port 8793
 ```
+
+> From source you need `ffmpeg`/`ffprobe` on your PATH (or in
+> `%APPDATA%/FreeLeech/ffmpeg`, which the packaged app fills automatically).
 
 Build a Windows package: `src/app/packaging/build.py` (PyInstaller) +
 `freeleech.iss` (Inno Setup).
