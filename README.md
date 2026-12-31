@@ -1,11 +1,19 @@
 # 🪱 FreeLeech
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Platform](https://img.shields.io/badge/platform-Windows%20x64-informational)
+![Release](https://img.shields.io/badge/release-0.1.0-blue)
+![Trackers](https://img.shields.io/badge/trackers-0-brightgreen)
+![Accounts](https://img.shields.io/badge/accounts-0-brightgreen)
+![Ads](https://img.shields.io/badge/ads-0-brightgreen)
+![Powered by](https://img.shields.io/badge/powered_by_yt--dlp_%2B_FFmpeg-orange)
+
 **Paste a link. The worm handles the rest.**
 
 FreeLeech is a small, free, local download manager: paste a link, get the file.
 No accounts, no trackers, no ads, no premium tier — MIT licensed, forever free.
 
-*(screenshot/GIF in arrivo)*
+![FreeLeech panel](docs/assets/panel-en.png)
 
 ## What it does
 
@@ -31,6 +39,10 @@ No accounts, no trackers, no ads, no premium tier — MIT licensed, forever free
 > **Honesty corner:** "if it's downloadable, it downloads" — where
 > "downloadable" means without extracting DRM keys. Widevine-protected content
 > needs a CDM and key extraction; that may come later as an optional module.
+
+Before the first link, the worm is hungry:
+
+![empty state](docs/assets/panel-it-empty.png)
 
 ## Install (Windows x64)
 
