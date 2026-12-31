@@ -13,7 +13,7 @@
 FreeLeech is a small, free, local download manager: paste a link, get the file.
 No accounts, no trackers, no ads, no premium tier — MIT licensed, forever free.
 
-![FreeLeech panel](docs/assets/panel-en.png)
+![FreeLeech demo](docs/assets/freeleech-demo.gif)
 
 ## What it does
 
@@ -88,3 +88,8 @@ Build a Windows package: `src/app/packaging/build.py` (PyInstaller) +
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+Made by Alessandro - [Officina IA](https://officinaia.com)
+
+*Netflix, Prime Video, DAZN and any other names mentioned are trademarks of
+their respective owners, used for compatibility disclosure only.*
