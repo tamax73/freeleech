@@ -15,7 +15,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.1.1"
 DEFAULT_DIR = Path.home() / "Downloads" / "FreeLeech"
 MAX_CONCURRENT = int(os.environ.get("FREELEECH_CONCURRENCY", "2"))
 

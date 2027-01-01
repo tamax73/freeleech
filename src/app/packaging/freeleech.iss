@@ -1,6 +1,6 @@
 ; FreeLeech installer — per-user, nessuna admin richiesta.
 ; Build: ISCC.exe freeleech.iss  (dalla cartella packaging/, dopo build.py)
-#define MyAppVersion "0.1.0"
+#define MyAppVersion "0.1.1"
 
 [Setup]
 AppId={{8E7C2A91-4C6D-4F0B-9A3E-0D2C7B5A91F4}

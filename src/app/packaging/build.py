@@ -15,7 +15,7 @@ BACKEND = APP / "backend"
 VENV = APP / ".venv" / "Scripts"
 DIST = HERE / "dist"
 ICON = HERE / "freeleech.ico"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 
 # FFmpeg NON e' piu' bundled: viene scaricato dall'app al primo avvio in
 # %APPDATA%\FreeLeech\ffmpeg (setup cosi' resta sotto i 100 MB delle release).

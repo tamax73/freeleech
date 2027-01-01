@@ -118,7 +118,12 @@ def main() -> None:
                 return
 
     threading.Thread(target=_open, daemon=True).start()
-    uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning")
+    # use_colors=False: da icona (processo windowed senza console) sys.stdout e' None
+    # e il DefaultFormatter di uvicorn crasherebbe su sys.stdout.isatty()
+    # ("Unable to configure formatter 'default'"). Con il colore esplicito
+    # uvicorn salta del tutto la sonda isatty().
+    uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning",
+                use_colors=False)
 
 
 if __name__ == "__main__":
